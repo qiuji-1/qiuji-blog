@@ -14,16 +14,13 @@ const menuX = ref(0)
 const menuY = ref(0)
 const width = ref(118)
 
-let dragging = false
-let moved = false
-let offX = 0
-let offY = 0
+let press = null
 let blinkLoop = 0
 let waveTimer = 0
 let raf = 0
 
 function blink() {
-  if (dragging || hidden.value) return
+  if (press?.dragging || hidden.value) return
   blinking.value = true
   setTimeout(() => {
     blinking.value = false
@@ -39,7 +36,7 @@ function scheduleBlink() {
 }
 
 function wave(hold = 900) {
-  if (hidden.value || dragging) return
+  if (hidden.value || press?.dragging) return
   waving.value = true
   clearTimeout(waveTimer)
   waveTimer = setTimeout(() => {
@@ -78,7 +75,7 @@ function closeMenu() {
 }
 
 function onMove(event) {
-  if (!pet.value || dragging || hidden.value) return
+  if (!pet.value || press || hidden.value) return
   cancelAnimationFrame(raf)
   raf = requestAnimationFrame(() => {
     const rect = pet.value.getBoundingClientRect()
@@ -91,48 +88,76 @@ function onMove(event) {
   })
 }
 
+function unrotatedOrigin() {
+  const node = pet.value
+  const prev = node.style.rotate
+  node.style.rotate = '0deg'
+  const rect = node.getBoundingClientRect()
+  node.style.rotate = prev
+  return { left: rect.left, top: rect.top }
+}
+
+function place(left, top) {
+  const node = pet.value
+  const maxX = window.innerWidth - node.offsetWidth - 4
+  const maxY = window.innerHeight - node.offsetHeight - 4
+  node.style.right = 'auto'
+  node.style.bottom = 'auto'
+  node.style.left = `${Math.min(Math.max(left, 4), Math.max(4, maxX))}px`
+  node.style.top = `${Math.min(Math.max(top, 4), Math.max(4, maxY))}px`
+}
+
 function onDown(event) {
   if (event.button !== 0) return
-  if (event.target.closest('.pet-menu')) return
+  if (event.target.closest('.pet-menu') || event.target.closest('.pet-tab')) return
   closeMenu()
-  dragging = true
-  moved = false
-  pet.value.classList.add('is-drag')
-  const rect = pet.value.getBoundingClientRect()
-  offX = event.clientX - rect.left
-  offY = event.clientY - rect.top
-  pet.value.style.right = 'auto'
-  pet.value.style.bottom = 'auto'
-  pet.value.style.left = `${rect.left}px`
-  pet.value.style.top = `${rect.top}px`
+  const origin = unrotatedOrigin()
+  press = {
+    x: event.clientX,
+    y: event.clientY,
+    left: origin.left,
+    top: origin.top,
+    dragging: false,
+  }
   window.addEventListener('pointermove', onDrag)
+  window.addEventListener('mousemove', onDrag)
   window.addEventListener('pointerup', onUp)
+  window.addEventListener('mouseup', onUp)
 }
 
 function onDrag(event) {
-  if (!dragging) return
-  const maxX = window.innerWidth - pet.value.offsetWidth - 4
-  const maxY = window.innerHeight - pet.value.offsetHeight - 4
-  const x = Math.min(Math.max(event.clientX - offX, 4), Math.max(4, maxX))
-  const y = Math.min(Math.max(event.clientY - offY, 4), Math.max(4, maxY))
-  if (Math.abs(x - parseFloat(pet.value.style.left)) > 3 || Math.abs(y - parseFloat(pet.value.style.top)) > 3) {
-    moved = true
+  if (!press) return
+  const dx = event.clientX - press.x
+  const dy = event.clientY - press.y
+  if (!press.dragging) {
+    if (Math.hypot(dx, dy) < 6) return
+    press.dragging = true
+    pet.value.classList.add('is-drag')
+    pet.value.style.rotate = '0deg'
   }
-  pet.value.style.left = `${x}px`
-  pet.value.style.top = `${y}px`
+  place(press.left + dx, press.top + dy)
+}
+
+function endPress(event) {
+  if (!press) return
+  if (event && event.type === 'pointerup' && event.button !== 0) return
+  window.removeEventListener('pointermove', onDrag)
+  window.removeEventListener('mousemove', onDrag)
+  window.removeEventListener('pointerup', onUp)
+  window.removeEventListener('mouseup', onUp)
+  const wasDrag = press.dragging
+  press = null
+  pet.value.classList.remove('is-drag')
+  if (!wasDrag && !hidden.value) showHappy()
 }
 
 function onUp(event) {
-  if (!dragging || (event.button !== undefined && event.button !== 0)) return
-  window.removeEventListener('pointermove', onDrag)
-  window.removeEventListener('pointerup', onUp)
-  dragging = false
-  pet.value.classList.remove('is-drag')
-  if (!moved && !hidden.value) showHappy()
+  endPress(event)
 }
 
 function onContext(event) {
-  if (!pet.value?.contains(event.target)) return
+  const onPet = event.target.closest?.('.pet') || event.target.closest?.('.pet-tab')
+  if (!onPet) return
   event.preventDefault()
   menuX.value = Math.min(event.clientX, window.innerWidth - 148)
   menuY.value = Math.min(event.clientY, window.innerHeight - 160)
@@ -156,6 +181,16 @@ function putAway() {
   closeMenu()
 }
 
+function showAgain() {
+  hidden.value = false
+  if (!pet.value) return
+  pet.value.style.left = 'auto'
+  pet.value.style.top = 'auto'
+  pet.value.style.right = '26px'
+  pet.value.style.bottom = '12px'
+  pet.value.style.rotate = ''
+}
+
 function setSize(next) {
   width.value = next
   closeMenu()
@@ -177,7 +212,9 @@ onBeforeUnmount(() => {
   window.removeEventListener('contextmenu', onContext)
   document.removeEventListener('pointerdown', onDocDown)
   window.removeEventListener('pointermove', onDrag)
+  window.removeEventListener('mousemove', onDrag)
   window.removeEventListener('pointerup', onUp)
+  window.removeEventListener('mouseup', onUp)
   clearTimeout(blinkLoop)
   clearTimeout(waveTimer)
   clearTimeout(happyTimer)
@@ -186,11 +223,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <button v-show="hidden" class="pet-tab" type="button" @click="showAgain" @contextmenu="onContext">桌宠</button>
   <div
+    v-show="!hidden"
     ref="pet"
     class="pet"
-    :class="{ 'is-away': hidden }"
-    :style="{ width: hidden ? '36px' : `${width}px` }"
+    :style="{ width: `${width}px` }"
     title="左键敲一下，按住拖动"
     @pointerdown="onDown"
     @pointermove="onDrag"

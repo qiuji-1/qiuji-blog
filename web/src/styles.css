@@ -414,8 +414,20 @@ a:focus-visible { outline: 2px solid var(--leaf-mid); outline-offset: 3px; }
   touch-action: none;
 }
 .pet.is-drag { cursor: grabbing; }
-.pet.is-away { width: 36px; height: 28px; overflow: hidden; border-radius: 14px; background: var(--mint); cursor: pointer; }
-.pet.is-away .pet-stage { opacity: 0; pointer-events: none; }
+.pet-tab {
+  position: fixed;
+  right: 22px;
+  bottom: 16px;
+  z-index: 60;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--leaf);
+  background: var(--mint);
+  color: var(--leaf);
+  font-size: 13px;
+  cursor: pointer;
+}
 .pet-stage { position: relative; transform-origin: 50% 100%; }
 .pet-stage.happy { animation: pet-happy 0.55s ease; }
 .pet-stage.waving { animation: pet-wave 0.7s ease-in-out 1; }
