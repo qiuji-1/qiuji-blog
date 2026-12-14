@@ -60,7 +60,6 @@ onMounted(async () => {
         </div>
         <div class="hero-figure">
           <figure class="hung-photo">
-            <span class="hook" aria-hidden="true"></span>
             <div class="frame">
               <div class="mat">
                 <img

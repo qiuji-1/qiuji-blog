@@ -1,86 +1,32 @@
-<!-- 桌宠：薄荷雾 Q 版。点击、拖动、双击回位。待机是做工作台再收起来。 -->
+<!-- 桌宠：薄荷雾。左键点按像敲木鱼，左键拖动。右键菜单：回到原位、收起、调整大小。 -->
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const pet = ref(null)
-const bubble = ref(null)
-const phase = ref('rest')
-const planks = ref(0)
+const stage = ref(null)
 const blinking = ref(false)
 const waving = ref(false)
-const hopping = ref(false)
-const bubbleOn = ref(false)
-const bubbleText = ref('')
-
-const lines = ['你好呀', '今天也在写代码', '记得喝水', '要不要看看笔记？', '别熬夜了', '工作台收好了']
+const hidden = ref(false)
+const menu = ref(false)
+const sizing = ref(false)
+const menuX = ref(0)
+const menuY = ref(0)
+const width = ref(118)
 
 let dragging = false
 let moved = false
 let offX = 0
 let offY = 0
-let timers = []
-let craftLoop = 0
 let blinkLoop = 0
-let waveLoop = 0
-let bubbleTimer = 0
-let hopTimer = 0
+let waveTimer = 0
 let raf = 0
 
-function later(fn, ms) {
-  const id = setTimeout(fn, ms)
-  timers.push(id)
-  return id
-}
-
-function clearCraft() {
-  timers.forEach((id) => clearTimeout(id))
-  timers = []
-}
-
-function say(text) {
-  bubbleText.value = text
-  bubbleOn.value = true
-  clearTimeout(bubbleTimer)
-  bubbleTimer = setTimeout(() => {
-    bubbleOn.value = false
-  }, 2200)
-}
-
-function popHeart() {
-  const node = pet.value
-  if (!node) return
-  const heart = document.createElement('span')
-  heart.className = 'pet-heart'
-  heart.style.left = `${40 + Math.random() * 22}%`
-  node.appendChild(heart)
-  setTimeout(() => heart.remove(), 1000)
-}
-
-function hop() {
-  hopping.value = false
-  requestAnimationFrame(() => {
-    hopping.value = true
-    clearTimeout(hopTimer)
-    hopTimer = setTimeout(() => {
-      hopping.value = false
-    }, 680)
-  })
-}
-
-function wave(hold = 1500) {
-  waving.value = true
-  clearTimeout(waveLoop)
-  waveLoop = setTimeout(() => {
-    waving.value = false
-  }, hold)
-}
-
 function blink() {
-  if (dragging || waving.value) return
+  if (dragging || hidden.value) return
   blinking.value = true
   setTimeout(() => {
     blinking.value = false
-  }, 160)
+  }, 140)
 }
 
 function scheduleBlink() {
@@ -88,47 +34,37 @@ function scheduleBlink() {
   blinkLoop = setTimeout(() => {
     blink()
     scheduleBlink()
-  }, 2200 + Math.random() * 2600)
+  }, 2400 + Math.random() * 2200)
 }
 
-function runCraft() {
-  if (dragging) return
-  clearCraft()
-  phase.value = 'lean'
-  planks.value = 0
-  later(() => {
-    phase.value = 'build'
-    let n = 0
-    const drop = () => {
-      n += 1
-      planks.value = n
-      if (n < 4) later(drop, 320)
-      else {
-        later(() => {
-          phase.value = 'hold'
-          later(() => {
-            phase.value = 'away'
-            if (Math.random() > 0.55) say('工作台收好了')
-            later(() => {
-              phase.value = 'rest'
-              planks.value = 0
-            }, 700)
-          }, 900)
-        }, 280)
-      }
-    }
-    later(drop, 180)
-  }, 420)
+function wave(hold = 900) {
+  if (hidden.value || dragging) return
+  waving.value = true
+  clearTimeout(waveTimer)
+  waveTimer = setTimeout(() => {
+    waving.value = false
+  }, hold)
 }
 
-function scheduleCraft() {
-  clearInterval(craftLoop)
-  runCraft()
-  craftLoop = setInterval(runCraft, 9200)
+function knock() {
+  if (!stage.value) return
+  stage.value.animate(
+    [
+      { transform: 'translateY(0) scale(1, 1)' },
+      { transform: 'translateY(6px) scale(1.06, 0.92)', offset: 0.35 },
+      { transform: 'translateY(0) scale(1, 1)' },
+    ],
+    { duration: 200, easing: 'ease-out', composite: 'accumulate' },
+  )
+}
+
+function closeMenu() {
+  menu.value = false
+  sizing.value = false
 }
 
 function onMove(event) {
-  if (!pet.value || dragging) return
+  if (!pet.value || dragging || hidden.value) return
   cancelAnimationFrame(raf)
   raf = requestAnimationFrame(() => {
     const rect = pet.value.getBoundingClientRect()
@@ -136,16 +72,18 @@ function onMove(event) {
     const dy = event.clientY - (rect.top + rect.height * 0.6)
     const distance = Math.hypot(dx, dy) || 1
     const near = Math.max(0, 1 - distance / 430)
-    const lean = (dx / distance) * 7 * near
-    pet.value.style.transform = `rotate(${lean.toFixed(2)}deg) translate(${(lean * 0.9).toFixed(1)}px, ${(Math.abs(lean) * 0.2).toFixed(1)}px)`
+    const lean = (dx / distance) * 6 * near
+    pet.value.style.rotate = `${lean.toFixed(2)}deg`
   })
 }
 
 function onDown(event) {
+  if (event.button !== 0) return
+  if (event.target.closest('.pet-menu')) return
+  closeMenu()
   dragging = true
   moved = false
   pet.value.classList.add('is-drag')
-  pet.value.setPointerCapture(event.pointerId)
   const rect = pet.value.getBoundingClientRect()
   offX = event.clientX - rect.left
   offY = event.clientY - rect.top
@@ -153,7 +91,8 @@ function onDown(event) {
   pet.value.style.bottom = 'auto'
   pet.value.style.left = `${rect.left}px`
   pet.value.style.top = `${rect.top}px`
-  pet.value.style.transform = 'none'
+  window.addEventListener('pointermove', onDrag)
+  window.addEventListener('pointerup', onUp)
 }
 
 function onDrag(event) {
@@ -162,61 +101,66 @@ function onDrag(event) {
   const maxY = window.innerHeight - pet.value.offsetHeight - 4
   const x = Math.min(Math.max(event.clientX - offX, 4), Math.max(4, maxX))
   const y = Math.min(Math.max(event.clientY - offY, 4), Math.max(4, maxY))
-  if (Math.abs(x - parseFloat(pet.value.style.left)) > 2 || Math.abs(y - parseFloat(pet.value.style.top)) > 2) {
+  if (Math.abs(x - parseFloat(pet.value.style.left)) > 3 || Math.abs(y - parseFloat(pet.value.style.top)) > 3) {
     moved = true
   }
   pet.value.style.left = `${x}px`
   pet.value.style.top = `${y}px`
 }
 
-function onUp() {
-  if (!dragging) return
+function onUp(event) {
+  if (!dragging || (event.button !== undefined && event.button !== 0)) return
+  window.removeEventListener('pointermove', onDrag)
+  window.removeEventListener('pointerup', onUp)
   dragging = false
   pet.value.classList.remove('is-drag')
-  if (!moved) {
-    hop()
-    popHeart()
-    wave(1600)
-    say(lines[Math.floor(Math.random() * lines.length)])
-  }
+  if (!moved && !hidden.value) knock()
 }
 
-function onDouble() {
+function onContext(event) {
+  event.preventDefault()
+  menuX.value = Math.min(event.clientX, window.innerWidth - 140)
+  menuY.value = Math.min(event.clientY, window.innerHeight - 140)
+  menu.value = true
+  sizing.value = false
+}
+
+function goHome() {
+  hidden.value = false
+  width.value = 118
   pet.value.style.left = 'auto'
   pet.value.style.top = 'auto'
   pet.value.style.right = '26px'
   pet.value.style.bottom = '12px'
-  pet.value.style.transform = ''
-  say('回来了')
+  pet.value.style.rotate = ''
+  closeMenu()
 }
 
-function onHide() {
-  if (document.hidden) {
-    clearTimeout(blinkLoop)
-    clearCraft()
-    clearInterval(craftLoop)
-  } else {
-    scheduleBlink()
-    scheduleCraft()
-  }
+function putAway() {
+  hidden.value = true
+  closeMenu()
+}
+
+function setSize(next) {
+  width.value = next
+  closeMenu()
+}
+
+function onDocDown(event) {
+  if (!event.target.closest('.pet-menu') && event.button === 0) closeMenu()
 }
 
 onMounted(() => {
   window.addEventListener('mousemove', onMove, { passive: true })
-  document.addEventListener('visibilitychange', onHide)
+  document.addEventListener('pointerdown', onDocDown)
   scheduleBlink()
-  scheduleCraft()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('mousemove', onMove)
-  document.removeEventListener('visibilitychange', onHide)
-  clearCraft()
-  clearInterval(craftLoop)
+  document.removeEventListener('pointerdown', onDocDown)
   clearTimeout(blinkLoop)
-  clearTimeout(waveLoop)
-  clearTimeout(bubbleTimer)
-  clearTimeout(hopTimer)
+  clearTimeout(waveTimer)
   cancelAnimationFrame(raf)
 })
 </script>
@@ -225,23 +169,31 @@ onBeforeUnmount(() => {
   <div
     ref="pet"
     class="pet"
-    title="点我一下 · 拖我走 · 双击回原位"
+    :class="{ 'is-away': hidden }"
+    :style="{ width: hidden ? '36px' : `${width}px` }"
+    title="左键敲一下，按住拖动"
     @pointerdown="onDown"
     @pointermove="onDrag"
     @pointerup="onUp"
     @pointercancel="onUp"
-    @dblclick="onDouble"
-    @pointerenter="wave(1200)"
+    @pointerenter="wave(900)"
+    @contextmenu="onContext"
   >
-    <span ref="bubble" class="pet-bubble" :class="{ 'is-show': bubbleOn }">{{ bubbleText }}</span>
-    <div class="pet-stage" :class="[phase, { waving, hopping }]">
-      <div class="craft" :data-phase="phase" aria-hidden="true">
-        <div class="craft-table">
-          <i v-for="n in planks" :key="n" class="plank"></i>
-        </div>
-      </div>
-      <img class="pet-img" src="/pets/pet-chibi.png" alt="薄荷雾，穿印着镐子的衣服" />
+    <div ref="stage" class="pet-stage" :class="{ waving }">
+      <img class="pet-img" src="/pets/pet-chibi.png" alt="薄荷雾" />
       <span class="lids" :class="{ on: blinking }" aria-hidden="true"><i></i><i></i></span>
     </div>
+    <ul v-if="menu" class="pet-menu" :style="{ left: `${menuX}px`, top: `${menuY}px` }" @pointerdown.stop>
+      <li><button type="button" @click="goHome">回到原位</button></li>
+      <li><button type="button" @click="putAway">收起</button></li>
+      <li>
+        <button type="button" @click="sizing = !sizing">调整大小</button>
+        <div v-if="sizing" class="pet-sizes">
+          <button type="button" @click="setSize(88)">小</button>
+          <button type="button" @click="setSize(118)">中</button>
+          <button type="button" @click="setSize(156)">大</button>
+        </div>
+      </li>
+    </ul>
   </div>
 </template>
