@@ -119,6 +119,13 @@ function place(left, top) {
   }
 }
 
+function stopNativeDrag(event) {
+  const node = event.target
+  if (!(node instanceof Element)) return
+  if (!node.closest('.pet') && !node.closest('.pet-tab')) return
+  event.preventDefault()
+}
+
 function onDown(event) {
   if (event.button !== 0) return
   if (event.target.closest('.pet-menu') || event.target.closest('.pet-tab')) return
@@ -212,6 +219,7 @@ function onDocDown(event) {
 onMounted(() => {
   window.addEventListener('mousemove', onMove, { passive: true })
   window.addEventListener('contextmenu', onContext)
+  document.addEventListener('dragstart', stopNativeDrag, true)
   document.addEventListener('pointerdown', onDocDown)
   scheduleBlink()
 })
@@ -219,6 +227,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('mousemove', onMove)
   window.removeEventListener('contextmenu', onContext)
+  document.removeEventListener('dragstart', stopNativeDrag, true)
   document.removeEventListener('pointerdown', onDocDown)
   window.removeEventListener('pointermove', onDrag)
   window.removeEventListener('mousemove', onDrag)
@@ -237,7 +246,9 @@ onBeforeUnmount(() => {
     v-show="!hidden"
     ref="pet"
     class="pet"
+    draggable="false"
     :style="petStyle"
+    @dragstart="stopNativeDrag"
     title="左键敲一下，按住拖动"
     @pointerdown="onDown"
     @pointermove="onDrag"
