@@ -11,7 +11,7 @@ const menu = ref(false)
 const sizing = ref(false)
 const menuX = ref(0)
 const menuY = ref(0)
-const width = ref(118)
+const width = ref(88)
 const spot = ref(null)
 
 const petStyle = computed(() => {
@@ -172,7 +172,7 @@ function onContext(event) {
 
 function goHome() {
   hidden.value = false
-  width.value = 118
+  width.value = 88
   spot.value = null
   if (pet.value) pet.value.style.rotate = ''
   closeMenu()
