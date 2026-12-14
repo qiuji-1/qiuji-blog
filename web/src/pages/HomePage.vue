@@ -68,7 +68,7 @@ onMounted(async () => {
                 />
               </div>
             </div>
-            <figcaption class="figure-tag">薄荷雾</figcaption>
+            <figcaption class="figure-tag">Mint Haze · 没关系，工作总会一件件做完的</figcaption>
           </figure>
         </div>
       </section>

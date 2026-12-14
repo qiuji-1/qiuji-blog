@@ -1,6 +1,6 @@
 <!-- 桌宠：薄荷雾。左键点按像敲木鱼，左键拖动。右键菜单：回到原位、收起、调整大小。 -->
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const pet = ref(null)
 const stage = ref(null)
@@ -13,6 +13,18 @@ const sizing = ref(false)
 const menuX = ref(0)
 const menuY = ref(0)
 const width = ref(118)
+const spot = ref(null)
+
+const petStyle = computed(() => {
+  const style = { width: `${width.value}px` }
+  if (spot.value) {
+    style.left = `${spot.value.left}px`
+    style.top = `${spot.value.top}px`
+    style.right = 'auto'
+    style.bottom = 'auto'
+  }
+  return style
+})
 
 let press = null
 let blinkLoop = 0
@@ -101,10 +113,10 @@ function place(left, top) {
   const node = pet.value
   const maxX = window.innerWidth - node.offsetWidth - 4
   const maxY = window.innerHeight - node.offsetHeight - 4
-  node.style.right = 'auto'
-  node.style.bottom = 'auto'
-  node.style.left = `${Math.min(Math.max(left, 4), Math.max(4, maxX))}px`
-  node.style.top = `${Math.min(Math.max(top, 4), Math.max(4, maxY))}px`
+  spot.value = {
+    left: Math.min(Math.max(left, 4), Math.max(4, maxX)),
+    top: Math.min(Math.max(top, 4), Math.max(4, maxY)),
+  }
 }
 
 function onDown(event) {
@@ -168,11 +180,8 @@ function onContext(event) {
 function goHome() {
   hidden.value = false
   width.value = 118
-  pet.value.style.left = 'auto'
-  pet.value.style.top = 'auto'
-  pet.value.style.right = '26px'
-  pet.value.style.bottom = '12px'
-  pet.value.style.rotate = ''
+  spot.value = null
+  if (pet.value) pet.value.style.rotate = ''
   closeMenu()
 }
 
@@ -183,12 +192,8 @@ function putAway() {
 
 function showAgain() {
   hidden.value = false
-  if (!pet.value) return
-  pet.value.style.left = 'auto'
-  pet.value.style.top = 'auto'
-  pet.value.style.right = '26px'
-  pet.value.style.bottom = '12px'
-  pet.value.style.rotate = ''
+  spot.value = null
+  if (pet.value) pet.value.style.rotate = ''
 }
 
 function setSize(next) {
@@ -228,7 +233,7 @@ onBeforeUnmount(() => {
     v-show="!hidden"
     ref="pet"
     class="pet"
-    :style="{ width: `${width}px` }"
+    :style="petStyle"
     title="左键敲一下，按住拖动"
     @pointerdown="onDown"
     @pointermove="onDrag"
