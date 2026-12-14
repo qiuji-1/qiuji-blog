@@ -1,4 +1,4 @@
-<!-- 桌宠：薄荷雾。左键点按像敲木鱼，左键拖动。右键菜单：回到原位、收起、调整大小。 -->
+<!-- 桌宠：薄荷雾。左键点按像敲木鱼，左键拖动。右键菜单：眨眼、回到原位、收起、调整大小。不自动眨眼。 -->
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
@@ -27,24 +27,18 @@ const petStyle = computed(() => {
 })
 
 let press = null
-let blinkLoop = 0
+let blinkTimer = 0
 let waveTimer = 0
 let raf = 0
 
-function blink() {
-  if (press?.dragging || hidden.value) return
+function blinkOnce() {
+  if (hidden.value) return
   blinking.value = true
-  setTimeout(() => {
+  clearTimeout(blinkTimer)
+  blinkTimer = setTimeout(() => {
     blinking.value = false
-  }, 140)
-}
-
-function scheduleBlink() {
-  clearTimeout(blinkLoop)
-  blinkLoop = setTimeout(() => {
-    blink()
-    scheduleBlink()
-  }, 2400 + Math.random() * 2200)
+  }, 220)
+  closeMenu()
 }
 
 function wave(hold = 900) {
@@ -223,7 +217,6 @@ onMounted(() => {
   window.addEventListener('contextmenu', onContext)
   document.addEventListener('dragstart', stopNativeDrag, true)
   document.addEventListener('pointerdown', onDocDown)
-  scheduleBlink()
 })
 
 onBeforeUnmount(() => {
@@ -235,7 +228,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('mousemove', onDrag)
   window.removeEventListener('pointerup', onUp)
   window.removeEventListener('mouseup', onUp)
-  clearTimeout(blinkLoop)
+  clearTimeout(blinkTimer)
   clearTimeout(waveTimer)
   clearTimeout(happyTimer)
   cancelAnimationFrame(raf)
@@ -265,6 +258,7 @@ onBeforeUnmount(() => {
   </div>
   <Teleport to="body">
     <ul v-if="menu" class="pet-menu" :style="{ left: `${menuX}px`, top: `${menuY}px` }" @pointerdown.stop @contextmenu.prevent>
+      <li><button type="button" @click="blinkOnce">眨眼</button></li>
       <li><button type="button" @click="goHome">回到原位</button></li>
       <li><button type="button" @click="putAway">收起</button></li>
       <li>
