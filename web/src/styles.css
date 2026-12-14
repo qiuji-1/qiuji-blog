@@ -244,51 +244,7 @@ a:focus-visible { outline: 2px solid var(--leaf-mid); outline-offset: 3px; }
   color: var(--leaf);
 }
 
-.windband {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  pointer-events: none;
-  overflow: hidden;
-}
-.windband svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1060 / 214;
-}
-.g-mist-0 { stop-color: var(--mist); stop-opacity: 0; }
-.g-mist-2 { stop-color: var(--mist); stop-opacity: 0.62; }
-.g-mist-3 { stop-color: var(--mist); stop-opacity: 0.18; }
-.g-mint-0 { stop-color: var(--mint); stop-opacity: 0; }
-.g-mint-1 { stop-color: var(--mint); stop-opacity: 1; }
-.g-leaf-0 { stop-color: var(--leaf-mid); stop-opacity: 0; }
-.g-leaf-1 { stop-color: var(--leaf-mid); stop-opacity: 0.78; }
-.blade, .tuft {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: sway var(--sd, 2.8s) ease-in-out var(--sdl, 0s) infinite alternate;
-}
-.tuft { animation-name: sway-soft; }
-@keyframes sway { from { transform: rotate(-8deg); } to { transform: rotate(9deg); } }
-@keyframes sway-soft { from { transform: rotate(-4.5deg); } to { transform: rotate(5deg); } }
-.flow { animation: flow 5.2s linear infinite; }
-.flow-2 { animation-duration: 7.5s; }
-.flow-3 { animation-duration: 4.2s; }
-@keyframes flow { to { stroke-dashoffset: -320; } }
-.fl { opacity: 0; animation: blow var(--ft, 13s) linear var(--fd, 0s) infinite; }
-@keyframes blow {
-  0% { transform: translate(-40px, var(--fy, 44px)); opacity: 0; }
-  9% { opacity: 0.85; }
-  100% { transform: translate(1130px, calc(var(--fy, 44px) - 36px)); opacity: 0; }
-}
-.drift { animation: drift var(--dt, 20s) ease-in-out infinite alternate; }
-@keyframes drift {
-  from { transform: translate(var(--dx1, -10px), 0); }
-  to { transform: translate(var(--dx2, 42px), -6px); }
-}
-
-.section { padding-block: 72px 8px; position: relative; z-index: 1; }
+.section { padding-block: 56px 8px; position: relative; z-index: 1; }
 .section-head {
   display: flex;
   align-items: baseline;

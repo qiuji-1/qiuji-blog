@@ -1,8 +1,7 @@
-<!-- 这一页显示：秋霁和短介绍、装框的书桌照片、风带、两件一样大的作品、最近的笔记。 -->
+<!-- 这一页显示：秋霁和短介绍、装框的书桌照片、两件一样大的作品、最近的笔记。 -->
 <script setup>
 import { onMounted, ref } from 'vue'
 import { fetchHome, fetchNotes, fetchWorks } from '../api'
-import WindBand from '../components/WindBand.vue'
 
 const home = ref(null)
 const homeError = ref('')
@@ -73,8 +72,6 @@ onMounted(async () => {
         </div>
       </section>
     </div>
-
-    <WindBand />
 
     <div class="wrap">
       <section class="section">
