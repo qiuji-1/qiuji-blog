@@ -1,10 +1,9 @@
-<!-- 桌宠：薄荷雾。左键点按像敲木鱼，左键拖动。右键菜单：眨眼、回到原位、收起、调整大小。不自动眨眼。 -->
+<!-- 桌宠：薄荷雾。左键点按像敲木鱼，左键拖动。右键菜单：回到原位、收起、调整大小。 -->
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const pet = ref(null)
 const stage = ref(null)
-const blinking = ref(false)
 const waving = ref(false)
 const happy = ref(false)
 const hidden = ref(false)
@@ -27,19 +26,8 @@ const petStyle = computed(() => {
 })
 
 let press = null
-let blinkTimer = 0
 let waveTimer = 0
 let raf = 0
-
-function blinkOnce() {
-  if (hidden.value) return
-  blinking.value = true
-  clearTimeout(blinkTimer)
-  blinkTimer = setTimeout(() => {
-    blinking.value = false
-  }, 220)
-  closeMenu()
-}
 
 function wave(hold = 900) {
   if (hidden.value || press?.dragging) return
@@ -211,8 +199,6 @@ function onDocDown(event) {
 }
 
 onMounted(() => {
-  const preload = new Image()
-  preload.src = '/pets/pet-chibi-blink.png'
   window.addEventListener('mousemove', onMove, { passive: true })
   window.addEventListener('contextmenu', onContext)
   document.addEventListener('dragstart', stopNativeDrag, true)
@@ -228,7 +214,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('mousemove', onDrag)
   window.removeEventListener('pointerup', onUp)
   window.removeEventListener('mouseup', onUp)
-  clearTimeout(blinkTimer)
   clearTimeout(waveTimer)
   clearTimeout(happyTimer)
   cancelAnimationFrame(raf)
@@ -253,12 +238,11 @@ onBeforeUnmount(() => {
     @contextmenu="onContext"
   >
     <div ref="stage" class="pet-stage" :class="{ waving, happy }">
-      <img class="pet-img" :src="blinking ? '/pets/pet-chibi-blink.png' : '/pets/pet-chibi.png'" alt="薄荷雾" draggable="false" @dragstart.prevent />
+      <img class="pet-img" src="/pets/pet-chibi.png" alt="薄荷雾" draggable="false" @dragstart.prevent />
     </div>
   </div>
   <Teleport to="body">
     <ul v-if="menu" class="pet-menu" :style="{ left: `${menuX}px`, top: `${menuY}px` }" @pointerdown.stop @contextmenu.prevent>
-      <li><button type="button" @click="blinkOnce">眨眼</button></li>
       <li><button type="button" @click="goHome">回到原位</button></li>
       <li><button type="button" @click="putAway">收起</button></li>
       <li>
