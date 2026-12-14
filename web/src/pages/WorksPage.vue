@@ -1,4 +1,4 @@
-<!-- 这一页显示：两件作品的名字和链接。爱聊官网，日程管理。 -->
+<!-- 这一页显示两件并列的作品。每件都是名字、一句话、链接，两件一样大。 -->
 <script setup>
 import { onMounted, ref } from 'vue'
 import { fetchWorks } from '../api'
@@ -18,19 +18,25 @@ onMounted(async () => {
 
 <template>
   <div class="page-works">
-    <h1>作品</h1>
-    <p v-if="error" class="missing">{{ error }}</p>
-    <a
-      v-for="work in works"
-      :key="work.id"
-      class="work-slab"
-      :href="work.url"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <strong>{{ work.title }}</strong>
-      <span class="summary">{{ work.summary }}</span>
-      <span class="url">{{ work.url }}</span>
-    </a>
+    <div class="works-lead">
+      <h1>作品</h1>
+    </div>
+    <div class="works-stage">
+      <p v-if="error" class="missing">{{ error }}</p>
+      <div v-else class="work-grid">
+        <a
+          v-for="work in works"
+          :key="work.id"
+          class="work-piece"
+          :href="work.url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <strong>{{ work.title }}</strong>
+          <span class="summary">{{ work.summary }}</span>
+          <span class="url">{{ work.url }}</span>
+        </a>
+      </div>
+    </div>
   </div>
 </template>

@@ -1,18 +1,16 @@
-<!-- 全站外壳：站名秋霁，以及到首页、作品、笔记、生活、关于的导航。 -->
+<!-- 全站外壳：站名秋霁链回首页，导航是作品、笔记、生活、关于我。 -->
 <script setup>
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const links = [
-  { to: '/', label: '首页' },
   { to: '/works', label: '作品' },
   { to: '/notes', label: '笔记' },
   { to: '/life', label: '生活' },
-  { to: '/about', label: '关于' },
+  { to: '/about', label: '关于我' },
 ]
 
 function current(path) {
-  if (path === '/') return route.path === '/'
   return route.path === path
 }
 </script>
@@ -35,6 +33,5 @@ function current(path) {
     <main>
       <router-view />
     </main>
-    <footer class="site-footer">秋霁</footer>
   </div>
 </template>

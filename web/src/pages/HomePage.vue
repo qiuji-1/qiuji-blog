@@ -1,4 +1,4 @@
-<!-- 这一页显示：昵称秋霁、一句短介绍、薄荷雾的正面、精选作品、最近的笔记。 -->
+<!-- 这一页显示：昵称秋霁、一句短介绍、薄荷雾的正面、两件并列的作品、最近的笔记。 -->
 <script setup>
 import { onMounted, ref } from 'vue'
 import { fetchHome, fetchNotes, fetchSkin, fetchWorks } from '../api'
@@ -59,38 +59,42 @@ onMounted(async () => {
       </div>
     </section>
 
-    <section class="works-band">
+    <section class="home-works">
       <h2>作品</h2>
       <p v-if="worksError" class="missing">{{ worksError }}</p>
-      <a
-        v-for="work in works"
-        :key="work.id"
-        class="work-link"
-        :href="work.url"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <strong>{{ work.title }}</strong>
-        <span class="summary">{{ work.summary }}</span>
-        <span class="url">{{ work.url }}</span>
-      </a>
+      <div v-else class="work-grid">
+        <a
+          v-for="work in works"
+          :key="work.id"
+          class="work-piece"
+          :href="work.url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <strong>{{ work.title }}</strong>
+          <span class="summary">{{ work.summary }}</span>
+          <span class="url">{{ work.url }}</span>
+        </a>
+      </div>
     </section>
 
     <section class="notes-band">
       <h2>最近的笔记</h2>
-      <p v-if="notesError" class="missing">{{ notesError }}</p>
-      <router-link
-        v-for="note in notes"
-        :key="note.id"
-        class="note-row"
-        :to="`/articles/${note.id}`"
-      >
-        <time :datetime="note.publishedOn">{{ zhDate(note.publishedOn) }}</time>
-        <span>
-          <strong>{{ note.title }}</strong>
-          <span class="summary">{{ note.summary }}</span>
-        </span>
-      </router-link>
+      <div class="notes-sheet">
+        <p v-if="notesError" class="missing">{{ notesError }}</p>
+        <router-link
+          v-for="note in notes"
+          :key="note.id"
+          class="note-row"
+          :to="`/articles/${note.id}`"
+        >
+          <time :datetime="note.publishedOn">{{ zhDate(note.publishedOn) }}</time>
+          <span>
+            <strong>{{ note.title }}</strong>
+            <span class="summary">{{ note.summary }}</span>
+          </span>
+        </router-link>
+      </div>
     </section>
   </div>
 </template>
