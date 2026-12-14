@@ -455,26 +455,6 @@ a:focus-visible { outline: 2px solid var(--leaf-mid); outline-offset: 3px; }
   30% { opacity: 1; transform: translateY(-14px) scale(1); }
   100% { opacity: 0; transform: translateY(-42px) scale(0.8); }
 }
-.lids {
-  position: absolute;
-  z-index: 2;
-  left: 24%;
-  right: 24%;
-  top: 33%;
-  height: 8%;
-  display: flex;
-  justify-content: space-between;
-  opacity: 0;
-  pointer-events: none;
-}
-.lids.on { opacity: 1; }
-.lids i {
-  width: 36%;
-  height: 100%;
-  background: #8fd0ea;
-  border-radius: 40%;
-}
-
 .page-works,
 .page-notes,
 .page-life,

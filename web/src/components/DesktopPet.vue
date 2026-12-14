@@ -217,6 +217,8 @@ function onDocDown(event) {
 }
 
 onMounted(() => {
+  const preload = new Image()
+  preload.src = '/pets/pet-chibi-blink.png'
   window.addEventListener('mousemove', onMove, { passive: true })
   window.addEventListener('contextmenu', onContext)
   document.addEventListener('dragstart', stopNativeDrag, true)
@@ -258,8 +260,7 @@ onBeforeUnmount(() => {
     @contextmenu="onContext"
   >
     <div ref="stage" class="pet-stage" :class="{ waving, happy }">
-      <img class="pet-img" src="/pets/pet-chibi.png" alt="薄荷雾" draggable="false" @dragstart.prevent />
-      <span class="lids" :class="{ on: blinking }" aria-hidden="true"><i></i><i></i></span>
+      <img class="pet-img" :src="blinking ? '/pets/pet-chibi-blink.png' : '/pets/pet-chibi.png'" alt="薄荷雾" draggable="false" @dragstart.prevent />
     </div>
   </div>
   <Teleport to="body">
