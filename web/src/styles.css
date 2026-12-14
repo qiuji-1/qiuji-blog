@@ -1,0 +1,415 @@
+:root {
+  --paper: #f6f1e7;
+  --ink: #241c14;
+  --soft: #5e564c;
+  --mint: #9fd9c8;
+  --hair: #7ec8e3;
+  --line: #e0d6c6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Noto Sans SC", sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+h1,
+h2,
+h3,
+.serif {
+  font-family: "Noto Serif SC", serif;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+a {
+  color: inherit;
+}
+
+a:visited {
+  color: inherit;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+img {
+  max-width: 100%;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem 2rem;
+  padding: 1.25rem 4vw 0.4rem;
+}
+
+.brand {
+  font-family: "Noto Serif SC", serif;
+  font-size: 1.45rem;
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.35rem;
+}
+
+.nav a {
+  text-decoration: none;
+  padding-bottom: 0.15rem;
+  border-bottom: 3px solid transparent;
+}
+
+.nav a[aria-current="page"] {
+  border-bottom-color: var(--mint);
+}
+
+.site-footer {
+  padding: 2.75rem 4vw 2rem;
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+.missing {
+  font-family: "Noto Serif SC", serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 1.25;
+  max-width: 12em;
+  margin: 0.6rem 0 1rem;
+}
+
+.summary {
+  display: block;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(260px, 0.9fr);
+  gap: 1rem 2vw;
+  align-items: end;
+  padding: 1.2rem 4vw 0;
+  min-height: calc(100vh - 9rem);
+}
+
+.hero h1 {
+  font-size: clamp(5.2rem, 12vw, 8.75rem);
+  margin: 0.4rem 0 1rem;
+}
+
+.intro {
+  max-width: 20em;
+  margin: 0 0 2.5rem;
+  font-size: 1.2rem;
+}
+
+.figure {
+  position: relative;
+  min-height: 640px;
+  height: 72vh;
+}
+
+.figure .back {
+  position: absolute;
+  right: 4%;
+  top: 6%;
+  width: 38%;
+  height: 58%;
+  background: var(--hair);
+}
+
+.figure .block {
+  position: absolute;
+  left: 8%;
+  bottom: 0;
+  width: 68%;
+  height: 74%;
+  background: var(--mint);
+}
+
+.figure img {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 0;
+  height: 96%;
+  width: auto;
+  transform: translateX(-50%);
+}
+
+.figure .caption {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  top: 22%;
+  margin: 0;
+  writing-mode: vertical-rl;
+  font-family: "Noto Serif SC", serif;
+  font-size: 1.35rem;
+  letter-spacing: 0.28em;
+}
+
+.works-band {
+  width: min(760px, 82vw);
+  margin: 2.5rem 0 0;
+  background: var(--mint);
+  padding: 1.6rem 6vw 2rem;
+}
+
+.works-band h2,
+.notes-band h2 {
+  font-size: clamp(2.6rem, 5vw, 4.2rem);
+  margin: 0 0 0.8rem;
+}
+
+.work-link {
+  display: block;
+  text-decoration: none;
+  margin: 0.15rem 0 1.1rem;
+}
+
+.work-link strong,
+.work-slab strong,
+.note-entry strong,
+.life-entry strong {
+  font-family: "Noto Serif SC", serif;
+  font-weight: 600;
+  display: block;
+  line-height: 1.15;
+}
+
+.work-link strong {
+  font-size: 2rem;
+}
+
+.works-band .work-link:last-child {
+  margin-left: 22%;
+}
+
+.url {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.notes-band {
+  width: min(720px, 74vw);
+  margin: 1.4rem 0 0 auto;
+  background: var(--hair);
+  padding: 1.6rem 4vw 1.8rem 2.2rem;
+}
+
+.note-row {
+  display: grid;
+  grid-template-columns: 9.2rem minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  text-decoration: none;
+  padding: 0.85rem 0;
+  border-top: 1px solid rgba(36, 28, 20, 0.2);
+}
+
+.note-row time,
+.note-entry time,
+.life-entry time,
+.page-article time {
+  font-family: "Noto Serif SC", serif;
+}
+
+.note-row strong {
+  font-family: "Noto Serif SC", serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  display: block;
+  line-height: 1.2;
+}
+
+.page-works,
+.page-notes,
+.page-life,
+.page-about,
+.page-article {
+  padding: 0.6rem 4vw 1rem;
+}
+
+.page-works h1,
+.page-notes h1,
+.page-life h1,
+.page-about h1 {
+  font-size: clamp(4rem, 10vw, 7rem);
+  margin: 0.2rem 0 1.2rem;
+}
+
+.page-notes h1 {
+  margin-left: auto;
+  width: fit-content;
+  margin-right: 6vw;
+}
+
+.work-slab {
+  display: block;
+  text-decoration: none;
+  background: var(--mint);
+  margin-right: 16vw;
+  padding: 1.4rem 1.6rem 1.6rem;
+}
+
+.work-slab strong {
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+}
+
+.work-slab + .work-slab {
+  background: transparent;
+  margin: 1.6rem 6vw 0 24vw;
+  padding: 0.2rem 0 0.2rem 1.1rem;
+  border-left: 12px solid var(--hair);
+}
+
+.note-entry {
+  display: block;
+  text-decoration: none;
+  width: min(38rem, 86vw);
+  margin-left: 7vw;
+  padding: 1.05rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.note-entry strong {
+  font-size: 1.65rem;
+}
+
+.note-entry:first-of-type strong {
+  font-size: 2.5rem;
+}
+
+.page-life h1 {
+  margin-left: 2vw;
+}
+
+.life-entry {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.4rem 1.4rem;
+  width: min(48rem, 90vw);
+  margin-left: auto;
+  margin-right: 4vw;
+  padding: 1.15rem 0;
+  text-decoration: none;
+}
+
+.life-entry time {
+  font-size: 1.25rem;
+}
+
+.life-entry strong {
+  font-size: 1.7rem;
+}
+
+.life-mark {
+  display: block;
+  width: 42%;
+  height: 0.45rem;
+  margin-bottom: 0.45rem;
+  background: var(--mint);
+}
+
+.life-entry:nth-child(3) .life-mark {
+  width: 18%;
+  background: var(--hair);
+}
+
+.about-copy {
+  max-width: 15em;
+  margin: 0 0 2rem 10vw;
+  border-left: 14px solid var(--mint);
+  padding: 0.15rem 0 0.15rem 1.15rem;
+  font-family: "Noto Serif SC", serif;
+  font-size: clamp(1.4rem, 2.3vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.kicker {
+  margin: 0.8rem 0 0;
+  color: var(--soft);
+}
+
+.page-article h1 {
+  font-size: clamp(2.5rem, 6vw, 4.2rem);
+  max-width: 12em;
+  margin: 0.35rem 0 0.45rem;
+}
+
+.article-body {
+  max-width: 36rem;
+  margin-top: 1.1rem;
+}
+
+.article-body p {
+  margin: 0 0 1rem;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 0.6rem;
+}
+
+@media (max-width: 800px) {
+  .site-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .figure {
+    height: 520px;
+    min-height: 520px;
+  }
+
+  .works-band,
+  .notes-band {
+    width: auto;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .works-band .work-link:last-child,
+  .note-entry,
+  .about-copy {
+    margin-left: 0;
+  }
+
+  .work-slab,
+  .work-slab + .work-slab {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .note-row,
+  .life-entry {
+    grid-template-columns: 1fr;
+  }
+
+  .page-notes h1 {
+    margin-right: 0;
+  }
+}

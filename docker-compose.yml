@@ -1,0 +1,63 @@
+# 本机：MySQL、内容服务、站点服务、Vue。
+# 数据库口令 local 只在这套 compose 网络里用，不是任何服务器的登录口令。
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: local
+      MYSQL_ROOT_HOST: "%"
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-plocal"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  content:
+    build: ./content-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/content?characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: local
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  site:
+    build: ./site-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/site?characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: local
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  web:
+    build: ./web
+    environment:
+      CONTENT_URL: http://content:8080
+      SITE_URL: http://site:8080
+    ports:
+      - "5173:5173"
+    depends_on:
+      content:
+        condition: service_healthy
+      site:
+        condition: service_healthy

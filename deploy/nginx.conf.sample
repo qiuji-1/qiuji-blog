@@ -1,0 +1,30 @@
+# 这是以后部署到 hi.qiuji.life 时的示例。
+# 本地 docker compose 不加载这份文件。到那一步时，把下面的服务地址改成内容服务和站点服务在机器上的地址。
+
+upstream content_api {
+    server content:8080;
+}
+
+upstream site_api {
+    server site:8080;
+}
+
+server {
+    listen 80;
+    server_name hi.qiuji.life;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location /api/notes     { proxy_pass http://content_api; }
+    location /api/life      { proxy_pass http://content_api; }
+    location /api/articles  { proxy_pass http://content_api; }
+    location /api/works     { proxy_pass http://content_api; }
+    location /api/home      { proxy_pass http://site_api; }
+    location /api/about     { proxy_pass http://site_api; }
+    location /api/skin      { proxy_pass http://site_api; }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
