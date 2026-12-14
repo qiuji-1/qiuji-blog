@@ -57,14 +57,6 @@ img {
   background: var(--paper);
 }
 
-.site:has(.page-home) .site-header {
-  background: var(--hair);
-}
-
-.site:has(.page-works) .site-header {
-  background: var(--mint);
-}
-
 .brand {
   font-family: "Noto Serif SC", serif;
   font-size: 1.7rem;
@@ -98,33 +90,34 @@ img {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
-  gap: 1rem 2vw;
-  align-items: end;
-  min-height: 78vh;
-  padding: 0.4rem 4vw 0;
-  background: var(--hair);
-  position: relative;
-  z-index: 2;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 420px);
+  gap: 2rem 3rem;
+  align-items: center;
+  padding: 1.25rem 6vw 0;
+  background: transparent;
 }
 
 .hero h1 {
-  font-size: clamp(5.6rem, 13vw, 9.5rem);
+  font-size: clamp(4.4rem, 8vw, 6.5rem);
+  line-height: 1.05;
   margin: 0 0 1rem;
 }
 
 .intro {
   max-width: 18em;
-  margin: 0 0 2.8rem;
-  font-size: 1.25rem;
+  margin: 0;
+  font-size: 1.2rem;
   word-break: keep-all;
 }
 
 .figure {
   position: relative;
-  height: 70vh;
-  min-height: 540px;
-  margin-bottom: -5.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.75rem;
+  height: 460px;
+  margin: 0;
 }
 
 .figure .back,
@@ -133,55 +126,66 @@ img {
 }
 
 .figure .back {
-  right: 0;
-  top: 8%;
-  width: 46%;
-  height: 62%;
-  background: var(--paper);
+  right: 14%;
+  bottom: 22%;
+  width: 34%;
+  height: 28%;
+  background: var(--hair);
 }
 
 .figure .block {
-  left: 10%;
-  bottom: 8%;
-  width: 62%;
-  height: 70%;
+  left: 16%;
+  bottom: 0;
+  width: 48%;
+  height: 46%;
   background: var(--mint);
 }
 
 .figure img {
-  position: absolute;
+  position: relative;
   z-index: 1;
-  left: 46%;
-  bottom: 0;
-  height: 92%;
+  height: 100%;
   width: auto;
-  transform: translateX(-50%);
+  max-height: 460px;
+  object-fit: contain;
 }
 
 .figure .caption {
-  position: absolute;
-  z-index: 2;
-  right: 0;
-  bottom: 18%;
-  margin: 0;
+  position: relative;
+  z-index: 1;
+  margin: 0 0 1.2rem;
   writing-mode: vertical-rl;
   font-family: "Noto Serif SC", serif;
-  font-size: 1.45rem;
-  letter-spacing: 0.28em;
+  font-size: 1.15rem;
+  letter-spacing: 0.22em;
 }
 
 .home-works {
-  position: relative;
-  z-index: 1;
-  background: var(--mint);
-  padding: 7.5rem 5vw 4.2rem;
+  margin-top: 5rem;
+  padding: 0 6vw;
+  background: transparent;
 }
 
 .home-works h2,
-.notes-band h2,
-.works-lead h1 {
-  font-size: clamp(4.2rem, 10vw, 7.5rem);
-  margin: 0 0 1.1rem;
+.notes-band h2 {
+  font-size: 2.4rem;
+  line-height: 1.15;
+  margin: 0 0 1.15rem;
+}
+
+.home-works h2::before,
+.notes-band h2::before {
+  content: "";
+  display: inline-block;
+  width: 0.72rem;
+  height: 0.72rem;
+  margin-right: 0.55rem;
+  background: var(--mint);
+  vertical-align: 0.12em;
+}
+
+.notes-band h2::before {
+  background: var(--hair);
 }
 
 .work-grid {
@@ -194,9 +198,11 @@ img {
 .work-piece {
   display: flex;
   flex-direction: column;
-  min-height: 280px;
-  padding: 1.7rem 1.6rem 1.45rem;
+  min-height: 240px;
+  padding: 1.45rem 1.4rem 1.25rem;
   background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--mint);
   text-decoration: none;
 }
 
@@ -225,23 +231,15 @@ img {
 }
 
 .notes-band {
-  position: relative;
-  z-index: 2;
-  margin-top: -2.2rem;
-  padding: 0 0 3.5rem;
-  background: var(--paper);
-}
-
-.notes-band h2 {
-  position: relative;
-  z-index: 2;
-  margin: 0 6vw -0.35em;
+  margin-top: 5rem;
+  padding: 0 6vw 4rem;
+  background: transparent;
 }
 
 .notes-sheet {
-  background: var(--hair);
-  margin-left: 12vw;
-  padding: 3.4rem 4vw 1.6rem 2.4rem;
+  background: transparent;
+  margin: 0;
+  padding: 0;
 }
 
 .note-row {
@@ -283,24 +281,34 @@ img {
 }
 
 .page-works {
-  padding: 0;
+  padding: 1rem 6vw 4rem;
 }
 
 .works-lead {
-  background: var(--mint);
-  padding: 0.2rem 5vw 5.5rem;
+  background: transparent;
+  padding: 0 0 1.6rem;
 }
 
 .works-lead h1 {
   margin: 0;
+  font-size: clamp(3rem, 6vw, 4.4rem);
+  line-height: 1.05;
+}
+
+.works-lead h1::before {
+  content: "";
+  display: inline-block;
+  width: 0.72rem;
+  height: 0.72rem;
+  margin-right: 0.55rem;
+  background: var(--mint);
+  vertical-align: 0.12em;
 }
 
 .works-stage {
-  position: relative;
-  z-index: 1;
-  margin-top: -2.4rem;
-  background: var(--hair);
-  padding: 3.2rem 5vw 4.5rem;
+  background: transparent;
+  margin: 0;
+  padding: 0;
 }
 
 .page-notes,
@@ -426,27 +434,16 @@ img {
   }
 
   .figure {
-    height: 480px;
-    min-height: 480px;
-    margin-bottom: 0;
+    height: 420px;
   }
 
-  .home-works {
-    padding-top: 2.2rem;
+  .home-works,
+  .notes-band {
+    margin-top: 3rem;
   }
 
   .work-grid {
     grid-template-columns: 1fr;
-  }
-
-  .notes-band {
-    margin-top: 0;
-  }
-
-  .notes-band h2 {
-    margin-left: 4vw;
-    margin-right: 4vw;
-    font-size: min(13vw, 4.2rem);
   }
 
   .notes-sheet {
