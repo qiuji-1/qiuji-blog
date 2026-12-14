@@ -447,6 +447,8 @@ a:focus-visible { outline: 2px solid var(--leaf-mid); outline-offset: 3px; }
   height: auto;
   position: relative;
   z-index: 1;
+  -webkit-user-drag: none;
+  user-select: none;
   filter: drop-shadow(0 8px 12px rgba(56, 45, 24, 0.22));
   animation: pet-bob 3.8s ease-in-out infinite;
 }

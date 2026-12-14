@@ -122,6 +122,7 @@ function place(left, top) {
 function onDown(event) {
   if (event.button !== 0) return
   if (event.target.closest('.pet-menu') || event.target.closest('.pet-tab')) return
+  event.preventDefault()
   closeMenu()
   const origin = unrotatedOrigin()
   press = {
@@ -130,6 +131,9 @@ function onDown(event) {
     left: origin.left,
     top: origin.top,
     dragging: false,
+  }
+  if (event.pointerId != null && pet.value.setPointerCapture) {
+    try { pet.value.setPointerCapture(event.pointerId) } catch { /* already captured */ }
   }
   window.addEventListener('pointermove', onDrag)
   window.addEventListener('mousemove', onDrag)
@@ -142,7 +146,7 @@ function onDrag(event) {
   const dx = event.clientX - press.x
   const dy = event.clientY - press.y
   if (!press.dragging) {
-    if (Math.hypot(dx, dy) < 6) return
+    if (Math.hypot(dx, dy) < 4) return
     press.dragging = true
     pet.value.classList.add('is-drag')
     pet.value.style.rotate = '0deg'
@@ -243,7 +247,7 @@ onBeforeUnmount(() => {
     @contextmenu="onContext"
   >
     <div ref="stage" class="pet-stage" :class="{ waving, happy }">
-      <img class="pet-img" src="/pets/pet-chibi.png" alt="薄荷雾" />
+      <img class="pet-img" src="/pets/pet-chibi.png" alt="薄荷雾" draggable="false" @dragstart.prevent />
       <span class="lids" :class="{ on: blinking }" aria-hidden="true"><i></i><i></i></span>
     </div>
   </div>
