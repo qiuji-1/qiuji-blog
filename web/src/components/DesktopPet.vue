@@ -6,6 +6,7 @@ const pet = ref(null)
 const stage = ref(null)
 const blinking = ref(false)
 const waving = ref(false)
+const happy = ref(false)
 const hidden = ref(false)
 const menu = ref(false)
 const sizing = ref(false)
@@ -46,16 +47,29 @@ function wave(hold = 900) {
   }, hold)
 }
 
-function knock() {
-  if (!stage.value) return
-  stage.value.animate(
-    [
-      { transform: 'translateY(0) scale(1, 1)' },
-      { transform: 'translateY(6px) scale(1.06, 0.92)', offset: 0.35 },
-      { transform: 'translateY(0) scale(1, 1)' },
-    ],
-    { duration: 200, easing: 'ease-out', composite: 'accumulate' },
-  )
+let happyTimer = 0
+
+function popHeart() {
+  const node = pet.value
+  if (!node) return
+  const heart = document.createElement('span')
+  heart.className = 'pet-heart'
+  heart.style.left = `${38 + Math.random() * 24}%`
+  node.appendChild(heart)
+  setTimeout(() => heart.remove(), 950)
+}
+
+function showHappy() {
+  happy.value = false
+  requestAnimationFrame(() => {
+    happy.value = true
+    clearTimeout(happyTimer)
+    happyTimer = setTimeout(() => {
+      happy.value = false
+    }, 560)
+  })
+  popHeart()
+  popHeart()
 }
 
 function closeMenu() {
@@ -114,13 +128,14 @@ function onUp(event) {
   window.removeEventListener('pointerup', onUp)
   dragging = false
   pet.value.classList.remove('is-drag')
-  if (!moved && !hidden.value) knock()
+  if (!moved && !hidden.value) showHappy()
 }
 
 function onContext(event) {
+  if (!pet.value?.contains(event.target)) return
   event.preventDefault()
-  menuX.value = Math.min(event.clientX, window.innerWidth - 140)
-  menuY.value = Math.min(event.clientY, window.innerHeight - 140)
+  menuX.value = Math.min(event.clientX, window.innerWidth - 148)
+  menuY.value = Math.min(event.clientY, window.innerHeight - 160)
   menu.value = true
   sizing.value = false
 }
@@ -152,15 +167,20 @@ function onDocDown(event) {
 
 onMounted(() => {
   window.addEventListener('mousemove', onMove, { passive: true })
+  window.addEventListener('contextmenu', onContext)
   document.addEventListener('pointerdown', onDocDown)
   scheduleBlink()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('mousemove', onMove)
+  window.removeEventListener('contextmenu', onContext)
   document.removeEventListener('pointerdown', onDocDown)
+  window.removeEventListener('pointermove', onDrag)
+  window.removeEventListener('pointerup', onUp)
   clearTimeout(blinkLoop)
   clearTimeout(waveTimer)
+  clearTimeout(happyTimer)
   cancelAnimationFrame(raf)
 })
 </script>
@@ -179,11 +199,13 @@ onBeforeUnmount(() => {
     @pointerenter="wave(900)"
     @contextmenu="onContext"
   >
-    <div ref="stage" class="pet-stage" :class="{ waving }">
+    <div ref="stage" class="pet-stage" :class="{ waving, happy }">
       <img class="pet-img" src="/pets/pet-chibi.png" alt="薄荷雾" />
       <span class="lids" :class="{ on: blinking }" aria-hidden="true"><i></i><i></i></span>
     </div>
-    <ul v-if="menu" class="pet-menu" :style="{ left: `${menuX}px`, top: `${menuY}px` }" @pointerdown.stop>
+  </div>
+  <Teleport to="body">
+    <ul v-if="menu" class="pet-menu" :style="{ left: `${menuX}px`, top: `${menuY}px` }" @pointerdown.stop @contextmenu.prevent>
       <li><button type="button" @click="goHome">回到原位</button></li>
       <li><button type="button" @click="putAway">收起</button></li>
       <li>
@@ -195,5 +217,5 @@ onBeforeUnmount(() => {
         </div>
       </li>
     </ul>
-  </div>
+  </Teleport>
 </template>
